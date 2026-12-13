@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>IIS December 2026 checks</title>
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#0b0d14;--mute:#4a5068;--cob:#1240e0;--zone:#eef2ff;--line:#d5dcf5}
+@media (prefers-color-scheme:dark){:root{--bg:#0a0d18;--ink:#e8ebf5;--mute:#a3aac2;--zone:#111832;--line:#26305a}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+header{background:var(--cob);color:#fff;padding-block:32px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0 0 10px}
+header p{margin:0;max-width:68ch;color:#dfe6ff}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:6px;font-weight:600;text-decoration:none}
+.btn.main{background:#fff;color:var(--cob)}
+.btn.alt{border:1px solid rgba(255,255,255,.6);color:#fff}
+main{padding-block:24px 48px}
+h2{font-size:20px;margin:32px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--cob)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+code,.file{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.9em}
+td a.file{color:var(--cob);font-weight:600;overflow-wrap:anywhere}
+@media (prefers-color-scheme:dark){td a.file{color:#8fa8ff}}
+.note{background:var(--zone);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:16px}
+.note p{margin:0 0 8px}.note p:last-child{margin:0}
+p.small{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>IIS December 2026 checks</h1>
+<p>Read-only PowerShell scripts for Tanium, CrowdStrike Falcon and Wiz that report, per IIS application, whether NemesIIS (CVE-2026-142748), CVE-2026-105519 and IIS2Bleed (CVE-2026-145705) apply, whether a fix is waiting for a restart, and which machine keys are rotation candidates. They change nothing and never output secrets.</p>
+<div class="cta">
+<a class="btn main" href="https://github.com/funwithscience-org/iis-dec2026-checks/archive/refs/heads/main.zip">Download everything (zip)</a>
+<a class="btn alt" href="https://github.com/funwithscience-org/iis-dec2026-checks">View on GitHub</a>
+</div>
+</div></header>
+<main class="band"><div class="wrap">
+<h2>Scripts</h2>
+<div class="scroll"><table>
+<thead><tr><th>File</th><th>Use it for</th><th>Output</th></tr></thead>
+<tbody>
+<tr><td><a class="file" href="scripts/IIS-Dec2026-Prereqs.ps1" download>IIS-Dec2026-Prereqs.ps1</a></td><td>Tanium sensor</td><td>Pipe-delimited rows, 24 columns</td></tr>
+<tr><td><a class="file" href="scripts/IIS-Dec2026-Prereqs-RTR.ps1" download>IIS-Dec2026-Prereqs-RTR.ps1</a></td><td>CrowdStrike Falcon RTR custom script</td><td>JSON, 24 fields per app</td></tr>
+<tr><td><a class="file" href="scripts/Run-IISPrereqs-Falcon.ps1" download>Run-IISPrereqs-Falcon.ps1</a></td><td>Runs the RTR script across a server list with PSFalcon</td><td>One CSV</td></tr>
+<tr><td><a class="file" href="scripts/IIS-Dec2026-Prereqs-Full.ps1" download>IIS-Dec2026-Prereqs-Full.ps1</a></td><td>Either tool, plus the "patched but not restarted" check</td><td>Rows or JSON, 25 columns</td></tr>
+<tr><td><a class="file" href="scripts/IIS-Dec2026-Prereqs-2008.ps1" download>IIS-Dec2026-Prereqs-2008.ps1</a></td><td>Server 2008 / 2008 R2 (PowerShell 2.0)</td><td>Same 25 columns as Full</td></tr>
+<tr><td><a class="file" href="scripts/RebootPending-Insert.ps1" download>RebootPending-Insert.ps1</a></td><td>Just the restart-pending check</td><td>One row per host</td></tr>
+<tr><td><a class="file" href="scripts/wiz_iis_dec2026.py" download>wiz_iis_dec2026.py</a></td><td>Wiz findings for the three CVEs, joined with a Tanium/Falcon CSV</td><td>CSV</td></tr>
+</tbody></table></div>
+<p class="small">Every column and verdict is explained in the <a href="https://github.com/funwithscience-org/iis-dec2026-checks/blob/main/docs/COLUMNS.md">column reference</a>; setup steps are in the <a href="https://github.com/funwithscience-org/iis-dec2026-checks#readme">README</a>.</p>
+
+<div class="note">
+<p><strong>Before running fleet-wide:</strong> run the Full script by hand on one server you know is patched and one you know isn't, and compare the verdicts. The scripts pass a parser check and a mock-server test suite, but a mock can't exercise real file versions or the real registry.</p>
+<p><strong>Server 2012, 2012 R2 and 2008 R2</strong> have no public fix. If you have a private fix package, fill in the <code>$PrivateFix</code> table at the top of the script.</p>
+<p><strong>KeyRotation</strong> flags apps whose configuration would have let an attacker take the machine key. It is not evidence that a key was taken.</p>
+</div>
+<p class="small">Fixed-build thresholds come from public reporting of 8 to 12 December 2026; confirm against Microsoft's advisories. MIT licence, provided as is with no warranty. Not affiliated with Microsoft, Tanium, CrowdStrike or Wiz.</p>
+</div></main>
+</body>
+</html>
