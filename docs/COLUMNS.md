@@ -65,6 +65,29 @@ $PrivateFix = @{
 
 A third-party micropatch (for example 0patch) changes code in memory, not System.Web.dll on disk, so the scripts can't see it. Confirm those servers in the vendor's console.
 
+## Falcon watch mode
+
+`Run-IISPrereqs-Falcon.ps1 -Watch` reduces each server to one state per run. Each app's three verdicts map to a state, and the server takes the worst state across all its apps:
+
+| State (worst first) | Comes from |
+|---|---|
+| `NO-RESPONSE` | No RTR output this run (offline, timed out, or unreadable output). The last known state is kept and shown. |
+| `EXPOSED` | `VNemesIIS` starting `EXPOSED`, including `EXPOSED-UNLESS-PRIVATE-PATCH`. |
+| `NEEDS-PATCH` | `V105519 = IN-SCOPE-UNPATCHED`, `VNemesIIS` starting `UNPATCHED`, or `VIIS2Bleed` starting `LOOT-SHAPE` or `leak-possible`. |
+| `PENDING-REBOOT` | Any verdict containing `PENDING-REBOOT`. |
+| `REVIEW` | `IN-SCOPE-REVIEW`, `REVIEW(...)`, `CHECK`, or an unreadable applicationHost.config. |
+| `DONE` | Everything else: patched, not in scope, no ASP.NET, or no IIS. |
+
+`NEEDS-PATCH` outranks `PENDING-REBOOT`: a server with one fix waiting for a restart and another still missing shows as `NEEDS-PATCH`. `-StopWhenClean` stops once no server is `EXPOSED`, `NEEDS-PATCH`, `PENDING-REBOOT` or `NO-RESPONSE`; `REVIEW` counts as clean because it needs a person, not a patch.
+
+Each run prints the servers whose state, `OOBBuild` or `LastBoot` changed, and writes three files:
+
+| File | Contents |
+|---|---|
+| `iis-dec2026-prereqs-<time>.csv` | The full per-app detail for that run (the same columns as a single run). |
+| `iis-dec2026-watch-state.json` (`-StateFile`) | The last state per server: `State`, `OOBBuild`, `LastBoot`, `Reboot` (RebootPending signals), `Seen`, and `LastKnown` for servers that didn't answer. Rerunning with the same file resumes the comparison. |
+| `<StateFile>.log.csv` | One burn-down line per run: `Time`, `Run`, `Servers`, then a count for each state. |
+
 ## Wiz columns
 
 Wiz scans agentlessly, so it can't read server configuration. Its output covers patch state from Wiz findings, optionally joined with a Tanium or Falcon CSV:
