@@ -18,7 +18,7 @@ Patch dashboards tell you whether the update is installed. These scripts also te
 |---|---|---|
 | `scripts/IIS-Dec2026-Prereqs.ps1` | Tanium sensor | Pipe-delimited rows, 24 columns |
 | `scripts/IIS-Dec2026-Prereqs-RTR.ps1` | CrowdStrike Falcon RTR custom script | JSON, 24 fields per app |
-| `scripts/Run-IISPrereqs-Falcon.ps1` | Runs the RTR script across a server list with PSFalcon and writes one CSV | CSV |
+| `scripts/Run-IISPrereqs-Falcon.ps1` | Runs the RTR script across a server list with PSFalcon and writes one CSV; `-Watch` reruns on a timer and reports what changed | CSV, plus a burn-down log in watch mode |
 | `scripts/IIS-Dec2026-Prereqs-Full.ps1` | Either tool, adding the "patched but not restarted" check | rows (default) or `-Format json`, 25 columns |
 | `scripts/IIS-Dec2026-Prereqs-2008.ps1` | Server 2008 / 2008 R2 (PowerShell 2.0) | Same 25 columns as Full |
 | `scripts/RebootPending-Insert.ps1` | Just the restart-pending check, standalone or to paste into other scripts | one row per host |
@@ -37,6 +37,20 @@ Install-Module PSFalcon
 .\Run-IISPrereqs-Falcon.ps1 -HostListFile .\servers.txt -Upload          # 24-column version
 .\Run-IISPrereqs-Falcon.ps1 -HostListFile .\servers.txt -Full -Upload    # adds RebootPending
 ```
+
+To follow a remediation, add `-Watch`. The runner reruns every `-IntervalMinutes` (default 30), prints only the servers whose state changed, and keeps a one-line burn-down per run:
+
+```powershell
+.\Run-IISPrereqs-Falcon.ps1 -HostListFile .\servers.txt -Full -Watch -IntervalMinutes 30 -StopWhenClean
+```
+
+```
+[2026-12-13 10:30] run 3, 120 servers: NO-RESPONSE 2 | NEEDS-PATCH 4 | PENDING-REBOOT 9 | REVIEW 6 | DONE 99
+  SRV-A : PENDING-REBOOT -> DONE; OOBBuild below(17763.9600<9625) -> met(17763.9625>=9625); restarted 2026-12-13 03:10
+  SRV-B : NO-RESPONSE -> PENDING-REBOOT
+```
+
+Each server gets one state, worst first: `EXPOSED`, `NEEDS-PATCH`, `PENDING-REBOOT`, `REVIEW`, `DONE`, plus `NO-RESPONSE` for servers that were offline that run (the last known state is kept). The state is saved to `iis-dec2026-watch-state.json`, so stopping with Ctrl+C and rerunning picks up where it left off. The burn-down history goes to `iis-dec2026-watch-state.json.log.csv`, and each run also writes the full CSV. Use `-Full` with `-Watch`, so servers waiting for a restart are recognised.
 
 **By hand on one server:** `powershell -ExecutionPolicy Bypass -File .\IIS-Dec2026-Prereqs-Full.ps1`
 
@@ -70,7 +84,7 @@ Before rotating, check whether the app encrypts stored data with the key (for ex
 
 ## Testing and limits
 
-`tests/run-tests.ps1` parses every script, checks the 2008 script for PowerShell 3.0+ features, and runs the scripts against a mock IIS server in a range of scenarios. Run it with PowerShell 7 on Linux or macOS. On Windows the scripts would read the real registry instead of the mocks.
+`tests/run-tests.ps1` parses every script, checks the 2008 script for PowerShell 3.0+ features, runs the scripts against a mock IIS server in a range of scenarios, and runs the Falcon runner's watch mode against stand-ins for the PSFalcon cmdlets. Run it with PowerShell 7 on Linux or macOS. On Windows the scripts would read the real registry instead of the mocks.
 
 The mock can't exercise real file versions, the real registry, the 8.3 name lookup or the SCCM query. **Run the Full script by hand on one server you know is patched and one you know isn't before running it fleet-wide.**
 

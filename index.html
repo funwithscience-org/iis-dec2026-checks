@@ -49,7 +49,7 @@ p.small{color:var(--mute);font-size:14px}
 <tbody>
 <tr><td><a class="file" href="scripts/IIS-Dec2026-Prereqs.ps1" download>IIS-Dec2026-Prereqs.ps1</a></td><td>Tanium sensor</td><td>Pipe-delimited rows, 24 columns</td></tr>
 <tr><td><a class="file" href="scripts/IIS-Dec2026-Prereqs-RTR.ps1" download>IIS-Dec2026-Prereqs-RTR.ps1</a></td><td>CrowdStrike Falcon RTR custom script</td><td>JSON, 24 fields per app</td></tr>
-<tr><td><a class="file" href="scripts/Run-IISPrereqs-Falcon.ps1" download>Run-IISPrereqs-Falcon.ps1</a></td><td>Runs the RTR script across a server list with PSFalcon</td><td>One CSV</td></tr>
+<tr><td><a class="file" href="scripts/Run-IISPrereqs-Falcon.ps1" download>Run-IISPrereqs-Falcon.ps1</a></td><td>Runs the RTR script across a server list with PSFalcon; <code>-Watch</code> reruns on a timer and reports which servers changed state</td><td>CSV, plus a burn-down log</td></tr>
 <tr><td><a class="file" href="scripts/IIS-Dec2026-Prereqs-Full.ps1" download>IIS-Dec2026-Prereqs-Full.ps1</a></td><td>Either tool, plus the "patched but not restarted" check</td><td>Rows or JSON, 25 columns</td></tr>
 <tr><td><a class="file" href="scripts/IIS-Dec2026-Prereqs-2008.ps1" download>IIS-Dec2026-Prereqs-2008.ps1</a></td><td>Server 2008 / 2008 R2 (PowerShell 2.0)</td><td>Same 25 columns as Full</td></tr>
 <tr><td><a class="file" href="scripts/RebootPending-Insert.ps1" download>RebootPending-Insert.ps1</a></td><td>Just the restart-pending check</td><td>One row per host</td></tr>

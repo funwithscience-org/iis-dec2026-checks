@@ -52,4 +52,8 @@ foreach ($fmt in 'rows', 'json') {
 $i = Run 'RebootPending-Insert.ps1' @()
 Check 'reboot insert: standalone row with PFRO signal' ($i -like '*PFRO:System.Web*')
 
+'Falcon runner watch mode (mocked PSFalcon)'
+& pwsh -NoProfile -File (Join-Path $PSScriptRoot 'falcon-watch-test.ps1')
+if ($LASTEXITCODE -ne 0) { $fail++ }
+
 if ($fail) { "`n$fail check(s) failed"; exit 1 } else { "`nAll checks passed" }
